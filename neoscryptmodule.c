@@ -27,10 +27,13 @@ static PyObject *neoscrypt_gost_getpowhash(PyObject *self, PyObject *args)
     neoscrypt((const unsigned char *)PyString_AsString((PyObject*) input), output);
 #endif
     Py_DECREF(input);
+    /* With PY_SSIZE_T_CLEAN defined, the length argument for "#" formats
+       must be a Py_ssize_t (not an int); passing a plain int is undefined
+       behaviour on platforms where the two differ in size.  */
 #if PY_MAJOR_VERSION >= 3
-    value = Py_BuildValue("y#", output, 32);
+    value = Py_BuildValue("y#", output, (Py_ssize_t) 32);
 #else
-    value = Py_BuildValue("s#", output, 32);
+    value = Py_BuildValue("s#", output, (Py_ssize_t) 32);
 #endif
     PyMem_Free(output);
     return value;
